@@ -162,9 +162,6 @@ function handleRoute() {
         case 'clients':
             renderClients(pageContainer);
             break;
-        case 'transaction':
-            renderTransaction(pageContainer, queryParams);
-            break;
         case 'history':
             if (subId) {
                 // View specific transaction
@@ -175,6 +172,9 @@ function handleRoute() {
             break;
         case 'products':
             renderProducts(pageContainer);
+            break;
+        case 'meters':
+            renderMeters(pageContainer);
             break;
         default:
             renderDashboard(pageContainer);

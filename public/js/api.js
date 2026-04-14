@@ -56,4 +56,23 @@ const API = {
     getRecentTransactions() { return this.request('/api/dashboard/recent'); },
     getTopProducts() { return this.request('/api/dashboard/top-products'); },
     getTopClients() { return this.request('/api/dashboard/top-clients'); },
+
+    // METERS
+    getMeters(filters = {}) {
+        const params = new URLSearchParams();
+        Object.entries(filters).forEach(([key, val]) => { if (val) params.append(key, val); });
+        const q = params.toString() ? `?${params.toString()}` : '';
+        return this.request(`/api/meters${q}`);
+    },
+    bulkInitMeters(data) { return this.request('/api/meters/bulk-init', { method: 'POST', body: data }); },
+    bulkAppendMeters(data) { return this.request('/api/meters/bulk-append', { method: 'POST', body: data }); },
+    deliverMeters(data) { return this.request('/api/meters/deliver', { method: 'POST', body: data }); },
+    bulkDeliverMeters(data) { return this.request('/api/meters/bulk-deliver-excel', { method: 'POST', body: data }); },
+    deleteMeter(id) { return this.request(`/api/meters/${id}`, { method: 'DELETE' }); },
+
+    // CATEGORIES
+    getCategories() { return this.request('/api/categories'); },
+    createCategory(data) { return this.request('/api/categories', { method: 'POST', body: data }); },
+    updateCategory(id, data) { return this.request(`/api/categories/${id}`, { method: 'PUT', body: data }); },
+    deleteCategory(id) { return this.request(`/api/categories/${id}`, { method: 'DELETE' }); },
 };

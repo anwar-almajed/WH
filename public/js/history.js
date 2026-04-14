@@ -183,6 +183,15 @@ async function viewTransactionDetail(id) {
 
             ${tx.notes ? `<div style="background:var(--bg);padding:0.75rem;border-radius:var(--radius-sm);margin-bottom:1rem;font-size:0.9rem"><strong>Notes:</strong> ${escapeHtml(tx.notes)}</div>` : ''}
 
+            ${tx.meters && tx.meters.length > 0 ? `
+                <div class="mb-2">
+                    <div class="text-muted" style="font-size:0.8rem;margin-bottom:6px">Serial Numbers (${tx.meters.length})</div>
+                    <div class="meter-tags" style="background:var(--bg); padding:0.75rem; border:1px solid var(--border-light); max-height:150px; overflow-y:auto">
+                        ${tx.meters.map(m => `<span class="badge badge-category" style="margin-bottom:4px;display:inline-block">${escapeHtml(m.serial_number)}</span>`).join(' ')}
+                    </div>
+                </div>
+            ` : ''}
+
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -207,12 +216,31 @@ async function viewTransactionDetail(id) {
                 </table>
             </div>
 
-            <button class="btn btn-secondary btn-block mt-2" onclick="executeCachedExport()" style="height: 48px;">
-                <i class="ph-bold ph-file-xls"></i> Export Excel
-            </button>
+            <div class="btn-group-vertical mt-2">
+                ${tx.meters && tx.meters.length > 0 ? `
+                    <button class="btn btn-secondary btn-block" onclick="executeCachedMeterExport()" style="height: 48px;">
+                        <i class="ph-bold ph-cpu"></i> Export Meter Receipt
+                    </button>
+                ` : ''}
+                <button class="btn btn-primary btn-block" onclick="executeCachedExport()" style="height: 48px;">
+                    <i class="ph-bold ph-file-xls"></i> Export Generic Invoice
+                </button>
+            </div>
         `);
     } catch (err) {
         showToast('Error: ' + err.message, 'error');
+    }
+}
+
+async function executeCachedMeterExport() {
+    const data = window.__currentExportTx__;
+    if (!data || !data.tx.meters) return;
+    try {
+        await generateMeterDeliveryExcel(data.client, data.tx.meters, data.tx.notes);
+        closeModal();
+        showToast('Meter Receipt exported!', 'success');
+    } catch(e) {
+        showToast('Excel creation failed', 'error');
     }
 }
 
