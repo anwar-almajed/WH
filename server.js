@@ -21,23 +21,37 @@ const pool = new Pool({
 });
 
 let dbConnected = false;
+let dbPromise = null;
 
 async function connectDB() {
-    try {
-        await pool.query('SELECT NOW()');
-        dbConnected = true;
-        console.log('✅ Connected to PostgreSQL (Supabase)');
-        await initializeDatabase();
-    } catch (err) {
-        console.error('❌ Database connection failed:', err.message);
-        dbConnected = false;
-    }
+    if (dbConnected) return true;
+    if (dbPromise) return dbPromise;
+
+    dbPromise = (async () => {
+        try {
+            await pool.query('SELECT NOW()');
+            dbConnected = true;
+            console.log('✅ Connected to PostgreSQL (Supabase)');
+            await initializeDatabase();
+            return true;
+        } catch (err) {
+            console.error('❌ Database connection failed:', err.message);
+            dbConnected = false;
+            dbPromise = null;
+            return false;
+        }
+    })();
+    return dbPromise;
 }
 
 // Middleware to check DB connection for API routes
-app.use('/api', (req, res, next) => {
-    if (!dbConnected) {
-        return res.status(503).json({ error: 'Database not connected.' });
+app.use('/api', async (req, res, next) => {
+    const isConnected = await connectDB();
+    if (!isConnected) {
+        return res.status(503).json({ 
+            error: 'Database not connected.',
+            details: 'Serverless warm-up failed or DATABASE_URL is incorrect.'
+        });
     }
     next();
 });
