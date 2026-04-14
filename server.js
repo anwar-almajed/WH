@@ -943,10 +943,13 @@ app.get('/{*path}', (req, res) => {
 // =============================================
 // START SERVER
 // =============================================
-const PORT = process.env.PORT || 3000;
-
 connectDB().then(() => {
-    app.listen(PORT, () => {
-        console.log(`🚀 Server running at http://localhost:${PORT}`);
-    });
+    if (process.env.NODE_ENV !== 'production') {
+        const PORT = process.env.PORT || 3000;
+        app.listen(PORT, () => {
+            console.log(`🚀 Server running at http://localhost:${PORT}`);
+        });
+    }
 });
+
+module.exports = app;
